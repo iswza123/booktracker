@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit book{% else %}Add a book{% endif %} · Book Tracker{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{% if object %}Edit book{% else %}Add a book{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% include "_form_fields.html" %}
+    <div class="actions">
+      <button type="submit" class="btn">Save</button>
+      <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'book-list' %}{% endif %}" class="reset">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

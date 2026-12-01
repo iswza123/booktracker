@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="stats" aria-label="Your reading stats">
+  <div><strong>{{ stats.total }}</strong><span>Books</span></div>
+  <div><strong>{{ stats.reading }}</strong><span>Reading</span></div>
+  <div><strong>{{ stats.done }}</strong><span>Finished</span></div>
+  <div><strong>{{ stats.pages_read }}</strong><span>Pages read</span></div>
+  <div><strong>{% if stats.average_rating %}{{ stats.average_rating }} ★{% else %}–{% endif %}</strong><span>Avg rating</span></div>
+</section>
+
+<form method="get" class="filters">
+  <label class="visually-hidden" for="q">Search</label>
+  <input id="q" type="search" name="q" value="{{ q }}" placeholder="Search title or author…">
+
+  <label class="visually-hidden" for="status">Status</label>
+  <select id="status" name="status">
+    <option value="">All statuses</option>
+    {% for value, label in statuses %}
+      <option value="{{ value }}" {% if value == current_status %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+
+  <label class="visually-hidden" for="sort">Sort by</label>
+  <select id="sort" name="sort">
+    <option value="recent" {% if current_sort == "recent" %}selected{% endif %}>Recently updated</option>
+    <option value="title" {% if current_sort == "title" %}selected{% endif %}>Title A–Z</option>
+    <option value="rating" {% if current_sort == "rating" %}selected{% endif %}>Highest rated</option>
+  </select>
+
+  <button type="submit" class="btn">Apply</button>
+  {% if q or current_status or current_sort != "recent" %}
+    <a href="{% url 'book-list' %}" class="reset">Reset</a>
+  {% endif %}
+</form>
+
+{% if books %}
+  <ul class="grid">
+    {% for book in books %}
+      <li class="card">
+        <span class="badge {{ book.status }}">{{ book.get_status_display }}</span>
+        <h2><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></h2>
+        <p class="author">{{ book.author }}</p>
+        <p class="meta">
+          {% if book.rating %}<span class="stars" title="{{ book.rating }} out of 5">{{ book.stars }}</span>{% endif %}
+          {% if book.pages %}<span>{{ book.pages }} pages</span>{% endif %}
+        </p>
+      </li>
+    {% endfor %}
+  </ul>
+
+  {% if is_paginated %}
+    <nav class="pager" aria-label="Pagination">
+      {% if page_obj.has_previous %}
+        <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">← Previous</a>
+      {% endif %}
+      <span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Next →</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <section class="panel empty">
+    {% if stats.total == 0 %}
+      <h2>Your shelf is empty</h2>
+      <p>Add the first book you are reading or want to read.</p>
+      <a href="{% url 'book-create' %}" class="btn">+ Add a book</a>
+    {% else %}
+      <h2>No books match</h2>
+      <p>Try a different search or <a href="{% url 'book-list' %}">reset the filters</a>.</p>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

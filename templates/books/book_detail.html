@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} · Book Tracker{% endblock %}
+{% block content %}
+<article class="panel">
+  <span class="badge {{ book.status }}">{{ book.get_status_display }}</span>
+  <h1>{{ book.title }}</h1>
+  <p class="author">by {{ book.author }}</p>
+
+  <dl class="facts">
+    {% if book.rating %}<div><dt>Rating</dt><dd class="stars">{{ book.stars }}</dd></div>{% endif %}
+    {% if book.pages %}<div><dt>Pages</dt><dd>{{ book.pages }}</dd></div>{% endif %}
+    {% if book.finished_on %}<div><dt>Finished on</dt><dd>{{ book.finished_on }}</dd></div>{% endif %}
+    <div><dt>Added</dt><dd>{{ book.created|date:"j M Y" }}</dd></div>
+  </dl>
+
+  {% if book.notes %}
+    <h2>Notes</h2>
+    <p class="notes">{{ book.notes|linebreaksbr }}</p>
+  {% endif %}
+
+  <div class="actions">
+    <a href="{% url 'book-update' book.pk %}" class="btn">Edit</a>
+    <a href="{% url 'book-delete' book.pk %}" class="btn danger">Delete</a>
+    <a href="{% url 'book-list' %}" class="reset">← Back to my books</a>
+  </div>
+</article>
+{% endblock %}
